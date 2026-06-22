@@ -23,6 +23,9 @@ dependencies:
   # Gestion d'images avec cache
   cached_network_image: ^3.3.1
 
+  # Sélection d'images (Galerie/Appareil photo)
+  image_picker: ^1.1.2
+
   # Icônes
   cupertino_icons: ^1.0.8
 

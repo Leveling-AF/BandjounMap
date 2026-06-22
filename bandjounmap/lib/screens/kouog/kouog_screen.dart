@@ -65,7 +65,7 @@ class _KouogScreenState extends State<KouogScreen> {
         slivers: [
           // Header vert Kouog
           SliverAppBar(
-            expandedHeight: 220,
+            expandedHeight: 250, // Augmenté de 220 à 250 pour éviter l'overflow
             pinned: true,
             backgroundColor: AppColors.primary,
             leading: IconButton(
@@ -84,55 +84,59 @@ class _KouogScreenState extends State<KouogScreen> {
                 child: SafeArea(
                   child: Padding(
                     padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 40),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: AppColors.accent,
-                            borderRadius: BorderRadius.circular(20),
+                    child: SingleChildScrollView( // Ajout d'un scroll au cas où pour l'en-tête
+                      physics: const NeverScrollableScrollPhysics(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 40),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Text(
+                              '📍 QUARTIER KOUOG',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
-                          child: const Text(
-                            '📍 QUARTIER KOUOG',
+                          const SizedBox(height: 10),
+                          const Text(
+                            '🎓 Zone IUT-FV',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 11,
+                              fontSize: 26,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          '🎓 Zone IUT-FV',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
+                          const Text(
+                            'Colline de Kih · Bandjoun',
+                            style: TextStyle(
+                                color: Colors.white70, fontSize: 13),
                           ),
-                        ),
-                        const Text(
-                          'Colline de Kih · Bandjoun',
-                          style: TextStyle(
-                              color: Colors.white70, fontSize: 13),
-                        ),
-                        const Text(
-                          'Trouvez votre logement étudiant ici',
-                          style: TextStyle(
-                              color: Colors.white70, fontSize: 12),
-                        ),
-                        const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            _chip('🏛️ IUT Fotso Victor'),
-                            _chip('⛰️ Colline Kih'),
-                            _chip('🏠 ${_cites.where((c) => c.disponible).length} cités dispo'),
-                          ],
-                        ),
-                      ],
+                          const Text(
+                            'Trouvez votre logement étudiant ici',
+                            style: TextStyle(
+                                color: Colors.white70, fontSize: 12),
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              _chip('🏛️ IUT Fotso Victor'),
+                              _chip('⛰️ Colline Kih'),
+                              _chip('🏠 ${_cites.where((c) => c.disponible).length} cités dispo'),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

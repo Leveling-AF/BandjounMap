@@ -3,6 +3,7 @@ import '../../config/app_colors.dart';
 import '../../models/quartier.dart';
 import '../../services/api_service.dart';
 import '../kouog/kouog_screen.dart';
+import '../formulaire/soumission_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,6 +16,10 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Quartier> _quartiers = [];
   List<Quartier> _filtres = [];
   bool _loading = true;
+  
+  /// Gère l'affichage limité ou complet des quartiers
+  bool _voirTout = false; 
+  
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -29,6 +34,8 @@ class _HomeScreenState extends State<HomeScreen> {
       _quartiers = data;
       _filtres = data;
       _loading = false;
+      // Réinitialise à 2 quartiers visibles lors du rechargement
+      _voirTout = false; 
     });
   }
 
@@ -39,6 +46,13 @@ class _HomeScreenState extends State<HomeScreen> {
       q.nom.toLowerCase().contains(query.toLowerCase()) ||
           q.zone.toLowerCase().contains(query.toLowerCase()))
           .toList();
+      
+      // Si on recherche, on affiche tout pour trouver les résultats
+      if (query.isNotEmpty) {
+        _voirTout = true;
+      } else {
+        _voirTout = false;
+      }
     });
   }
 
@@ -46,6 +60,10 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final vedette = _quartiers.where((q) => q.estVedette).toList();
     final autres = _filtres.where((q) => !q.estVedette).toList();
+    
+    // Fonctionnalité demandée : on limite à 2 si _voirTout est faux
+    final autresAffiches = _voirTout ? autres : autres.take(2).toList();
+
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 600;
     final crossAxisCount = isMobile ? 2 : 4;
@@ -57,7 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onRefresh: _chargerQuartiers,
         child: CustomScrollView(
           slivers: [
-            // AppBar
+            // AppBar (Design Original)
             SliverAppBar(
               expandedHeight: 200,
               floating: false,
@@ -90,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: const Icon(
-                                      Icons.location_city,
+                                      Icons.map,
                                       color: AppColors.primary,
                                       size: 24,
                                     ),
@@ -325,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
 
-            // Autres quartiers titre
+            // Autres quartiers titre avec fonctionnalité de bouton
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
@@ -339,12 +357,21 @@ class _HomeScreenState extends State<HomeScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    Text(
-                      'Voir tout',
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                    // Le bouton disparaît si tout est affiché ou s'il y a peu de quartiers
+                    if (!_voirTout && autres.length > 2)
+                    GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _voirTout = true;
+                        });
+                      },
+                      child: Text(
+                        'Voir plus',
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ],
@@ -369,9 +396,9 @@ class _HomeScreenState extends State<HomeScreen> {
               sliver: SliverGrid(
                 delegate: SliverChildBuilderDelegate(
                       (context, index) {
-                    return _QuartierCard(quartier: autres[index]);
+                    return _QuartierCard(quartier: autresAffiches[index]);
                   },
-                  childCount: autres.length,
+                  childCount: autresAffiches.length,
                 ),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: crossAxisCount,
@@ -383,6 +410,17 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const SoumissionScreen()),
+          );
+        },
+        backgroundColor: AppColors.primary,
+        icon: const Icon(Icons.add_home_work, color: Colors.white),
+        label: const Text('Proposer ma cité', style: TextStyle(color: Colors.white)),
       ),
     );
   }
